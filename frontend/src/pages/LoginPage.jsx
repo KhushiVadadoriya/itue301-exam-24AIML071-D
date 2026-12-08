@@ -1,28 +1,50 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('patient');
-  const { login } = useAuth();
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login, register } = useAuth();
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    login({ email, role });
+    setError('');
+    setLoading(true);
+    try {
+      const auth = isRegistering
+        ? await register({ name, email, password, ...(phone ? { phone } : {}) })
+        : await login({ email, password });
+      navigate(auth.role === 'doctor' ? '/doctor' : '/book');
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to authenticate. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <section>
-      <h1>Log in to MediSlot</h1>
+      <h1>{isRegistering ? 'Create a patient account' : 'Log in to MediSlot'}</h1>
       <form onSubmit={handleSubmit}>
-        <label>Email <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-        <label>Demo role{' '}
-          <select value={role} onChange={(event) => setRole(event.target.value)}>
-            <option value="patient">Patient</option><option value="doctor">Doctor</option>
-          </select>
-        </label>
-        <button type="submit">Log in</button>
+        {isRegistering && <>
+          <label>Name <input value={name} onChange={(event) => setName(event.target.value)} required /></label>
+          <label>Phone (optional) <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} /></label>
+        </>}
+        <label>Email <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
+        <label>Password <input type="password" autoComplete={isRegistering ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={loading}>{loading ? 'Please wait...' : isRegistering ? 'Register' : 'Log in'}</button>
       </form>
+      <button type="button" onClick={() => { setIsRegistering((current) => !current); setError(''); }}>
+        {isRegistering ? 'Use an existing account' : 'Create an account'}
+      </button>
     </section>
   );
 }
