@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
 
@@ -9,7 +9,7 @@ export async function createAppointment(req, res, next) {
     if (!doctor.isAvailable) return res.status(400).json({ success: false, message: 'Doctor is not available' });
     const fee = req.visitType === 'video' ? Math.round(doctor.consultationFee * 0.8) : doctor.consultationFee;
     const appointment = await Appointment.create({
-      appointmentNo: `MS-${Date.now()}-${randomBytes(3).toString('hex')}`,
+      appointmentNo: `MS-${randomUUID()}`,
       patientId: req.user.id,
       doctorId: doctor.id,
       date: req.appointmentDate,
@@ -35,6 +35,9 @@ export async function cancelAppointment(req, res, next) {
     if (appointment.patientId.toString() !== req.user.id) {
       return res.status(403).json({ success: false, message: 'You cannot cancel another patient’s appointment' });
     }
+    if (appointment.status !== 'booked') {
+      return res.status(400).json({ success: false, message: 'Only booked appointments can be cancelled' });
+    }
     appointment.status = 'cancelled';
     await appointment.save();
     return res.status(200).json({ success: true, data: appointment });
@@ -43,12 +46,20 @@ export async function cancelAppointment(req, res, next) {
 
 export async function updateAppointmentStatus(req, res, next) {
   try {
-    const allowedStatuses = ['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'];
-    if (!allowedStatuses.includes(req.body.status)) {
-      return res.status(400).json({ success: false, message: 'Invalid appointment status' });
-    }
-    const appointment = await Appointment.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true });
+    const transitions = {
+      booked: 'checked-in',
+      'checked-in': 'in-consultation',
+      'in-consultation': 'completed',
+      completed: null,
+      cancelled: null,
+    };
+    const appointment = await Appointment.findById(req.params.id);
     if (!appointment) return res.status(404).json({ success: false, message: 'Appointment not found' });
+    if (transitions[appointment.status] !== req.body.status) {
+      return res.status(400).json({ success: false, message: 'Invalid appointment status transition' });
+    }
+    appointment.status = req.body.status;
+    await appointment.save();
     return res.status(200).json({ success: true, data: appointment });
   } catch (error) { return next(error); }
 }

@@ -13,4 +13,7 @@ const appointmentSchema = new mongoose.Schema({
   status: { type: String, enum: ['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'], default: 'booked' },
 }, { timestamps: true });
 
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 }, { unique: true });
+appointmentSchema.index({ patientId: 1, date: 1 });
+
 export default mongoose.model('Appointment', appointmentSchema);

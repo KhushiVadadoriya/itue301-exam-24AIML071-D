@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
+import User from './models/User.js';
+import Doctor from './models/Doctor.js';
+import Appointment from './models/Appointment.js';
 import authRoutes from './routes/authRoutes.js';
 import doctorRoutes from './routes/doctorRoutes.js';
 import appointmentRoutes from './routes/appointmentRoutes.js';
@@ -23,6 +26,7 @@ async function startServer() {
   if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required');
   await mongoose.connect(process.env.MONGO_URI);
   console.log('MongoDB connected successfully');
+  await Promise.all([User.init(), Doctor.init(), Appointment.init()]);
   app.listen(port, () => console.log(`MediSlot backend listening on port ${port}`));
 }
 

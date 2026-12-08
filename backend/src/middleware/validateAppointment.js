@@ -22,7 +22,7 @@ export default function validateAppointment(req, res, next) {
   if (!['in-person', 'video'].includes(visitType)) {
     return res.status(400).json({ success: false, message: 'Invalid visitType' });
   }
-  req.appointmentDate = parsedDate;
+  req.appointmentDate = new Date(Date.UTC(parsedDate.getUTCFullYear(), parsedDate.getUTCMonth(), parsedDate.getUTCDate()));
   req.visitType = visitType;
   return next();
 }
