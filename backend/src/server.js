@@ -10,9 +10,12 @@ import appointmentRoutes from './routes/appointmentRoutes.js';
 import requestLogger from './middleware/requestLogger.js';
 import notFound from './middleware/notFound.js';
 import errorHandler from './middleware/errorHandler.js';
+import { registerAppointmentReminder } from './events/appointmentReminder.js';
 
 const app = express();
 const port = process.env.PORT || 5000;
+
+registerAppointmentReminder();
 
 app.use(requestLogger);
 app.use(express.json());

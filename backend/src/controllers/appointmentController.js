@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
+import { APPOINTMENT_BOOKED } from '../events/appointmentReminder.js';
+import { eventEmitter } from '../events/MediSlotEventEmitter.js';
 
 export async function createAppointment(req, res, next) {
   try {
@@ -17,6 +19,7 @@ export async function createAppointment(req, res, next) {
       visitType: req.visitType,
       fee,
     });
+    eventEmitter.emit(APPOINTMENT_BOOKED, appointment);
     return res.status(201).json({ success: true, data: appointment });
   } catch (error) { return next(error); }
 }
