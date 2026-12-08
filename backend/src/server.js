@@ -1,11 +1,34 @@
 import 'dotenv/config';
 import express from 'express';
+import mongoose from 'mongoose';
+import authRoutes from './routes/authRoutes.js';
+import doctorRoutes from './routes/doctorRoutes.js';
+import appointmentRoutes from './routes/appointmentRoutes.js';
+import requestLogger from './middleware/requestLogger.js';
+import notFound from './middleware/notFound.js';
+import errorHandler from './middleware/errorHandler.js';
 
 const app = express();
 const port = process.env.PORT || 5000;
 
+app.use(requestLogger);
 app.use(express.json());
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/doctors', doctorRoutes);
+app.use('/api/v1/appointments', appointmentRoutes);
+app.use(notFound);
+app.use(errorHandler);
 
-app.listen(port, () => {
-  console.log(`MediSlot backend listening on port ${port}`);
+async function startServer() {
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required');
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log('MongoDB connected successfully');
+  app.listen(port, () => console.log(`MediSlot backend listening on port ${port}`));
+}
+
+startServer().catch((error) => {
+  console.error(`MediSlot backend startup failed: ${error.message}`);
+  process.exitCode = 1;
 });
+
+export default app;
