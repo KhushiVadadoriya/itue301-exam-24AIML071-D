@@ -8,8 +8,8 @@ Observed output from the required local `npm run build` (Vite 6.4.6):
 
 | Build asset | Raw size | Gzip size |
 | --- | ---: | ---: |
-| `assets/DoctorPanel-kxewEO2R.js` | 0.15 kB | 0.14 kB |
-| `assets/index-D77gadh1.js` | 273.56 kB | 86.94 kB |
+| `assets/DoctorPanel-DaNy6jwm.js` | 0.15 kB | 0.14 kB |
+| `assets/index-CTIcjhlc.js` | 274.45 kB | 87.13 kB |
 
 **Build evidence:** `npm run build` completed successfully in this documentation pass. Capture and attach the requested browser Network panel evidence under Slow 3G before submission: `[Screenshot placeholder: DoctorPanel chunk and Slow 3G request]`.
 

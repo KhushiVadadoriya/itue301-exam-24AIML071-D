@@ -4,7 +4,7 @@
 
 `frontend/src/main.jsx` mounts the application under `BrowserRouter`. `App.jsx` owns the route table and wraps pages in `AuthProvider`. Reusable UI and routing helpers live in `components/`; page-level screens live in `pages/`; `api/client.js` centralizes fetch requests, the versioned API base URL, JSON handling, and Bearer token headers.
 
-`AuthContext` stores `user`, `token`, and `role` with React state and persists the successful authentication result in browser local storage. `ProtectedRoute` redirects users without a token to `/`; the `/doctor` route requires the `doctor` role and redirects other authenticated users to `/my-appointments`. `DoctorPanel` is imported with `React.lazy` and rendered under `Suspense` with a loading message. The booking page fetches doctors and posts a booking; the appointments page fetches the current user's data and calls the cancel endpoint.
+`AuthContext` stores `user`, `token`, and `role` with React state and persists the successful authentication result in browser local storage. `ProtectedRoute` redirects users without a token to `/`; the `/doctor` route requires the `doctor` role and redirects other authenticated users to `/my-appointments`. `DoctorPanel` is imported with `React.lazy` and rendered under `Suspense` with a loading message. The booking page fetches doctors and posts a booking; the appointments page fetches the current user's data, filters it client-side by status and visit type, and calls the cancel endpoint.
 
 ## Express backend
 

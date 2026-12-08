@@ -148,7 +148,7 @@ Authentication: required; role `patient`.
 
 Request: no body or parameters.
 
-Success (`200 OK`): `data` is an array of the current patient's appointments sorted by date. Each `doctorId` is populated with the associated doctor document.
+Success (`200 OK`): `data` is an array of the current patient's appointments sorted by date. Each `doctorId` is populated with the associated doctor document. The frontend filters this returned list by status and visit type; the API route has no filter query parameters.
 
 ```json
 {
